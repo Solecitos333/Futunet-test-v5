@@ -1,0 +1,3 @@
+## 2026-04-25 - [Cache search keys for O(n) filter optimization]
+**Learning:** In vanilla JS applications with large static client-side databases (like `mockDatabase`), executing string manipulation like `.toLowerCase()` inside `Array.filter` callbacks during user input (like search) creates significant UI blocking. Precomputing these values on load and caching them on the objects themselves is a dramatic speedup.
+**Action:** Always look for O(n) string manipulations inside array iterators attached to rapid event listeners (like input debounce), and hoist the computation to initialization. Remember to expose a global recompute function if the data source can be mutated later (like dynamic supplier inventory loading).
