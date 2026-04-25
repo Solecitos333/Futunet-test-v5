@@ -188,11 +188,18 @@
   function mergeIntoCatalog(products) {
     if (typeof mockDatabase === 'undefined' || !Array.isArray(mockDatabase) || !products.length) return;
     const existingIds = new Set(mockDatabase.map((item) => item.id));
+    let added = false;
     products.forEach((product) => {
       if (!existingIds.has(product.id)) {
         mockDatabase.push(product);
+        added = true;
       }
     });
+
+    // Si se añadieron productos, actualizar los índices de búsqueda cacheados
+    if (added && typeof window !== 'undefined' && typeof window.precomputeSearchKeys === 'function') {
+      window.precomputeSearchKeys();
+    }
   }
 
   function registerSupplierFeed(source, items) {
