@@ -14,6 +14,20 @@
    ------------------------------------------------------------- */
 
 /**
+ * Precomputes lowercase search keys for better performance during filtering.
+ * Exposed to window so external inventories can use it before merging.
+ */
+window.precomputeSearchKeys = function(products) {
+  if (!Array.isArray(products)) return;
+  products.forEach(p => {
+    if (typeof p.title === 'string' && !p._titleLC) p._titleLC = p.title.toLowerCase();
+    if (typeof p.desc === 'string' && !p._descLC) p._descLC = p.desc.toLowerCase();
+    if (typeof p.category === 'string' && !p._categoryLC) p._categoryLC = p.category.toLowerCase();
+    if (typeof p.brand === 'string' && !p._brandLC) p._brandLC = p.brand.toLowerCase();
+  });
+};
+
+/**
  * Escapa caracteres HTML especiales para prevenir XSS
  */
 function escapeHTML(str) {
@@ -38,6 +52,11 @@ function debounce(fn, delay) {
 /* -------------------------------------------------------------
    1. ESTADO GLOBAL Y CONFIGURACIÓN
    ------------------------------------------------------------- */
+
+// Precompute keys for base mockDatabase
+if (typeof mockDatabase !== 'undefined' && Array.isArray(mockDatabase)) {
+  window.precomputeSearchKeys(mockDatabase);
+}
 
 // Estado de la UI
 const state = {
@@ -433,10 +452,10 @@ function renderCompactMobileCatalogView() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      (p._titleLC || p.title.toLowerCase()).includes(q) ||
+      (p._descLC || p.desc.toLowerCase()).includes(q) ||
+      (p._categoryLC || p.category.toLowerCase()).includes(q) ||
+      (p._brandLC || p.brand.toLowerCase()).includes(q)
     );
 
     updateCatalogContextBar({
@@ -959,10 +978,10 @@ function renderUI() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      (p._titleLC || p.title.toLowerCase()).includes(q) ||
+      (p._descLC || p.desc.toLowerCase()).includes(q) ||
+      (p._categoryLC || p.category.toLowerCase()).includes(q) ||
+      (p._brandLC || p.brand.toLowerCase()).includes(q)
     );
 
     updateCatalogContextBar({
@@ -1602,9 +1621,9 @@ function initSmartSearch(inputId, dropdownId) {
     const resultModels = [];
 
     mockDatabase.forEach(p => {
-      if (p.category.toLowerCase().includes(q)) resultCats.add(p.category);
-      if (p.brand.toLowerCase().includes(q)) resultBrands.add(p.brand);
-      if (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)) {
+      if ((p._categoryLC || p.category.toLowerCase()).includes(q)) resultCats.add(p.category);
+      if ((p._brandLC || p.brand.toLowerCase()).includes(q)) resultBrands.add(p.brand);
+      if ((p._titleLC || p.title.toLowerCase()).includes(q) || (p._descLC || p.desc.toLowerCase()).includes(q)) {
         resultModels.push(p);
       }
     });

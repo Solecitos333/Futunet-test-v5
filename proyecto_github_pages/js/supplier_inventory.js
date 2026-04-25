@@ -190,6 +190,9 @@
     const existingIds = new Set(mockDatabase.map((item) => item.id));
     products.forEach((product) => {
       if (!existingIds.has(product.id)) {
+        if (typeof window.precomputeSearchKeys === 'function') {
+          window.precomputeSearchKeys([product]);
+        }
         mockDatabase.push(product);
       }
     });
