@@ -10,8 +10,25 @@
    ============================================================= */
 
 /* -------------------------------------------------------------
-   0. UTILIDADES (Sanitización, Debounce)
+   0. UTILIDADES (Sanitización, Debounce, Optimización)
    ------------------------------------------------------------- */
+
+/**
+ * Precalcula campos en minúscula para evitar llamadas redundantes a
+ * toLowerCase() durante el filtrado y búsqueda, mejorando el rendimiento.
+ */
+function precomputeSearchKeys(database) {
+  if (!Array.isArray(database)) return;
+  for (let i = 0; i < database.length; i++) {
+    const item = database[i];
+    item._titleLC = String(item.title || '').toLowerCase();
+    item._descLC = String(item.desc || '').toLowerCase();
+    item._categoryLC = String(item.category || '').toLowerCase();
+    item._brandLC = String(item.brand || '').toLowerCase();
+  }
+}
+window.precomputeSearchKeys = precomputeSearchKeys;
+
 
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
@@ -433,10 +450,10 @@ function renderCompactMobileCatalogView() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      p._titleLC.includes(q) ||
+      p._descLC.includes(q) ||
+      p._categoryLC.includes(q) ||
+      p._brandLC.includes(q)
     );
 
     updateCatalogContextBar({
@@ -959,10 +976,10 @@ function renderUI() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      p._titleLC.includes(q) ||
+      p._descLC.includes(q) ||
+      p._categoryLC.includes(q) ||
+      p._brandLC.includes(q)
     );
 
     updateCatalogContextBar({
@@ -1602,9 +1619,9 @@ function initSmartSearch(inputId, dropdownId) {
     const resultModels = [];
 
     mockDatabase.forEach(p => {
-      if (p.category.toLowerCase().includes(q)) resultCats.add(p.category);
-      if (p.brand.toLowerCase().includes(q)) resultBrands.add(p.brand);
-      if (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)) {
+      if (p._categoryLC.includes(q)) resultCats.add(p.category);
+      if (p._brandLC.includes(q)) resultBrands.add(p.brand);
+      if (p._titleLC.includes(q) || p._descLC.includes(q)) {
         resultModels.push(p);
       }
     });
@@ -1766,3 +1783,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmartSearch('search-home', 'search-drop-home');
   initSmartSearch('search-catalog-page', 'search-drop-catalog');
 });
+
+// Optimización: precalcular claves de búsqueda en la carga inicial
+if (typeof mockDatabase !== 'undefined' && Array.isArray(mockDatabase)) {
+  precomputeSearchKeys(mockDatabase);
+}
