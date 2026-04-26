@@ -191,6 +191,10 @@
     products.forEach((product) => {
       if (!existingIds.has(product.id)) {
         mockDatabase.push(product);
+        // ⚡ Bolt: Precompute new product keys if possible
+        if (typeof window !== 'undefined' && window.precomputeSearchKeys) {
+          window.precomputeSearchKeys([product]);
+        }
       }
     });
   }

@@ -1,0 +1,3 @@
+## 2024-04-26 - Client-Side Search Filtering Bottleneck
+**Learning:** In a vanilla JS application relying on large arrays for client-side catalog filtering, calling `toLowerCase()` on multiple properties (e.g. title, desc, category, brand) inside a `.filter` or loop becomes a significant performance bottleneck as the dataset grows. Doing this repeatedly per keystroke (even with debouncing) causes unnecessary CPU cycles.
+**Action:** Precompute lowercase values on the data objects as new properties (`_titleLC`, `_descLC`, etc.) once at load time, and use those cached values during the filtering operations to drastically speed up search iterations.

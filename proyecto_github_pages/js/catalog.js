@@ -35,6 +35,21 @@ function debounce(fn, delay) {
 }
 
 
+
+/**
+ * ⚡ Bolt Optimization: Precompute lowercase keys for faster searching
+ * Mismo objeto con keys minúsculas cacheadas para evitar toLowerCase() en loops de filtrado
+ */
+window.precomputeSearchKeys = function(db) {
+  if (!Array.isArray(db)) return;
+  db.forEach(p => {
+    p._titleLC = (p.title || '').toLowerCase();
+    p._descLC = (p.desc || '').toLowerCase();
+    p._categoryLC = (p.category || '').toLowerCase();
+    p._brandLC = (p.brand || '').toLowerCase();
+  });
+};
+
 /* -------------------------------------------------------------
    1. ESTADO GLOBAL Y CONFIGURACIÓN
    ------------------------------------------------------------- */
@@ -433,10 +448,10 @@ function renderCompactMobileCatalogView() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      p._titleLC.includes(q) ||
+      p._descLC.includes(q) ||
+      p._categoryLC.includes(q) ||
+      p._brandLC.includes(q)
     );
 
     updateCatalogContextBar({
@@ -959,10 +974,10 @@ function renderUI() {
   if (state.searchQuery) {
     const q = state.searchQuery.toLowerCase();
     const results = mockDatabase.filter(p =>
-      p.title.toLowerCase().includes(q) ||
-      p.desc.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q)
+      p._titleLC.includes(q) ||
+      p._descLC.includes(q) ||
+      p._categoryLC.includes(q) ||
+      p._brandLC.includes(q)
     );
 
     updateCatalogContextBar({
@@ -1602,9 +1617,9 @@ function initSmartSearch(inputId, dropdownId) {
     const resultModels = [];
 
     mockDatabase.forEach(p => {
-      if (p.category.toLowerCase().includes(q)) resultCats.add(p.category);
-      if (p.brand.toLowerCase().includes(q)) resultBrands.add(p.brand);
-      if (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)) {
+      if (p._categoryLC.includes(q)) resultCats.add(p.category);
+      if (p._brandLC.includes(q)) resultBrands.add(p.brand);
+      if (p._titleLC.includes(q) || p._descLC.includes(q)) {
         resultModels.push(p);
       }
     });
@@ -1712,6 +1727,10 @@ function executeSearch(query) {
    ------------------------------------------------------------- */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // ⚡ Bolt: Precompute initial catalog keys once on load
+  if (typeof mockDatabase !== 'undefined' && Array.isArray(mockDatabase)) {
+    window.precomputeSearchKeys(mockDatabase);
+  }
   bindCatalogInterface();
   const mobileFilterTrigger = document.getElementById('catalog-mobile-filter-trigger');
   const mobileFilterBarTrigger = document.getElementById('catalog-mobile-filter-bar-trigger');
