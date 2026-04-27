@@ -15,11 +15,22 @@
 
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
+ * ⚡ Bolt Performance Optimization:
+ * Replaced DOM-based escaping (document.createElement) with a faster regex approach.
+ * DOM operations in hot paths (like rendering a large catalog grid) cause significant overhead.
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, function(m) {
+    switch (m) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+      default: return m;
+    }
+  });
 }
 
 /**
