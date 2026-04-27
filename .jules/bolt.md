@@ -1,0 +1,3 @@
+## 2024-05-18 - [Optimize escapeHTML DOM Bottleneck]
+**Learning:** The `escapeHTML` utility in `catalog.js` was using `document.createElement('div')` to sanitize strings. In a vanilla JS application doing large DOM rendering (like mapping over a large array of products), creating detached DOM elements inside a tight loop causes significant CPU overhead and can lead to UI blocking or GC thrashing.
+**Action:** Replace DOM-based string sanitization with a precompiled Regular Expression lookup table approach (`String.replace(/[&<>"']/g, ...)`). Always avoid DOM instantiation for pure string transformation tasks in render loops.
