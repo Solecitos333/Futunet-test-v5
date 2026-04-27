@@ -13,13 +13,22 @@
    0. UTILIDADES (Sanitización, Debounce)
    ------------------------------------------------------------- */
 
+const HTML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
+ * Optimizado: usa Regex en lugar de DOM (createElement)
+ * para mejorar el rendimiento en renderizados grandes.
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, match => HTML_ESCAPES[match]);
 }
 
 /**
