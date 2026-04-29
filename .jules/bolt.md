@@ -1,0 +1,3 @@
+## 2024-05-18 - DOM Manipulation in Hot Loops
+**Learning:** Using `document.createElement` inside utility functions like `escapeHTML` that are called frequently during rendering loops causes significant performance bottlenecks and memory churn due to excessive DOM node creation.
+**Action:** Always prefer pure JavaScript operations (like regex and dictionary lookups) over DOM manipulation for data sanitization or formatting utilities, especially in Vanilla JS applications without virtual DOM diffing.
