@@ -17,9 +17,17 @@
  * Escapa caracteres HTML especiales para prevenir XSS
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str === null || str === undefined) return '';
+  const htmlEscapes = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  };
+  return String(str).replace(/[&<>"']/g, function(match) {
+    return htmlEscapes[match];
+  });
 }
 
 /**
