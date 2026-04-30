@@ -13,13 +13,19 @@
    0. UTILIDADES (Sanitización, Debounce)
    ------------------------------------------------------------- */
 
+const htmlEntitiesMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
+ * ⚡ Bolt: Optimized to use a regex-based approach instead of `document.createElement`.
+ * This avoids performance bottlenecks associated with DOM manipulation in hot rendering loops.
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str == null) return '';
+  if (typeof str !== 'string') str = String(str);
+  return str.replace(/[&<>"']/g, function(match) {
+    return htmlEntitiesMap[match];
+  });
 }
 
 /**
