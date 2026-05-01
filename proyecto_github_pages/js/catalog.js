@@ -15,11 +15,20 @@
 
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
+ * Optimizacion de rendimiento: reemplaza creacion de nodos DOM por regex
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, function(match) {
+    switch (match) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+      default: return match;
+    }
+  });
 }
 
 /**

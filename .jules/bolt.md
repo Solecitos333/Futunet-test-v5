@@ -1,0 +1,3 @@
+## 2024-05-24 - [Optimize escapeHTML utility]
+**Learning:** The `escapeHTML` utility in the codebase was using DOM manipulation (`document.createElement`), which presents a major performance bottleneck during hot rendering loops (such as when rendering product grids or search autocompletes). The bottleneck arises from the constant creation, text setting, and reading innerHTML of detached DOM elements.
+**Action:** Replace DOM-based sanitization with a high-performance regex-based approach. It is critical to explicitly check for `null` and `undefined` before coercing to a string to avoid converting them to `"null"` or `"undefined"` strings, and strictly handle falsy values like `0` and `false` correctly.
