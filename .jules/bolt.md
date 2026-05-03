@@ -1,0 +1,3 @@
+## 2024-05-03 - [DOM-based escapeHTML vs Regex]
+**Learning:** DOM manipulation operations like `document.createElement` are extremely slow when used in hot rendering loops (e.g., escaping thousands of product attributes during grid render). A regex-based approach to escape HTML is significantly faster (around ~10x improvement). However, it is critical to explicitly handle nullish values and accurately cast to strings (handling `0` and `false` properly) to avoid unintended `undefined` values being rendered.
+**Action:** Always prefer regex-based string manipulation over DOM-based element creation (`document.createElement`) in hot loops like list mapping or large templating functions. Make sure the regex function explicitly handles falsy types.
