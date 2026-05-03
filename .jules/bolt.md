@@ -1,0 +1,3 @@
+## 2024-05-03 - Chained Array Iterations Overhead
+**Learning:** Chained array iterations (e.g., `.map().filter().forEach()` or `.map().filter().slice()`) introduce measurable CPU and memory overhead by allocating intermediate arrays. In `supplier_inventory.js`, `normalizeSpecs` processes up to the first 6 non-empty elements, but the `.map().filter().slice(0, 6)` chain would process *all* elements in large arrays before slicing, resulting in O(N) operations instead of O(1) early break operations.
+**Action:** Replace chained array iterations with a single-pass `for...of` loop in performance-critical paths, and incorporate early `break` statements when fetching a limited subset of elements (like top N) to reduce computational overhead.

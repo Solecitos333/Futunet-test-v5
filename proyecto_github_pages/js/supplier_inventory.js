@@ -93,19 +93,19 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
+    // ⚡ Bolt: Single-pass for...of loop avoids intermediate array allocations and map/filter/forEach overhead
 
-    if (item.img) candidates.push(item.img);
+    const img = String(item.img || '').trim();
+    if (img) images.push(img);
+
     if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+      for (const rawImg of item.gallery) {
+        const gImg = String(rawImg || '').trim();
+        if (gImg && !images.includes(gImg)) {
+          images.push(gImg);
+        }
+      }
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +118,14 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Single-pass for...of loop with early break reduces O(N) chained mapping/filtering overhead
+      const specs = [];
+      for (const spec of item.specs) {
+        if (specs.length >= 6) break;
+        const normalized = normalizeCopy(spec);
+        if (normalized) specs.push(normalized);
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
