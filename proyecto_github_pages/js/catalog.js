@@ -14,12 +14,22 @@
    ------------------------------------------------------------- */
 
 /**
- * Escapa caracteres HTML especiales para prevenir XSS
+ * Mapa de caracteres para escape HTML
+ */
+const HTML_ESCAPE_MAP = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+};
+
+/**
+ * Escapa caracteres HTML especiales para prevenir XSS (Optimizacion de alto rendimiento)
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, char => HTML_ESCAPE_MAP[char]);
 }
 
 /**
