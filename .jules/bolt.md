@@ -1,0 +1,3 @@
+## 2025-01-20 - [Performance] Early exit in normalizeSpecs loop
+**Learning:** `normalizeSpecs` previously used chained map and filter calls over the entire `item.specs` array, even though it only needs a maximum of 6 elements. This was a codebase-specific optimization opportunity because specs arrays from suppliers can potentially be large, and iterating through the entire list is unnecessary when only a subset is displayed.
+**Action:** Implemented a single-pass `for...of` loop with a `break` statement when 6 normalized specs are found, avoiding full array traversal.
