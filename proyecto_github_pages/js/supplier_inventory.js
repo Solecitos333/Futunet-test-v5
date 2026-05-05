@@ -93,19 +93,21 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
-    if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+    if (item.img) {
+      const strImg = String(item.img).trim();
+      if (strImg) images.push(strImg);
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    if (Array.isArray(item.gallery)) {
+      for (const img of item.gallery) {
+        if (!img) continue;
+        const strImg = String(img).trim();
+        if (strImg && !images.includes(strImg)) {
+          images.push(strImg);
+        }
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +120,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
