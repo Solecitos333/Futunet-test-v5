@@ -93,19 +93,18 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
-    if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+    if (item.img) {
+      const trimmed = String(item.img).trim();
+      if (trimmed && !images.includes(trimmed)) images.push(trimmed);
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    if (Array.isArray(item.gallery)) {
+      for (const img of item.gallery) {
+        if (!img) continue;
+        const trimmed = String(img).trim();
+        if (trimmed && !images.includes(trimmed)) images.push(trimmed);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +117,16 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      for (const spec of item.specs) {
+        if (!spec) continue;
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          specs.push(normalized);
+          if (specs.length === 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
