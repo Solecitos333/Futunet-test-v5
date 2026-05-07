@@ -100,12 +100,15 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // ⚡ Bolt Performance Optimization:
+    // Replaced chained .map().filter().forEach() with a single-pass loop
+    // to eliminate intermediate array allocations and reduce iteration overhead.
+    for (const rawImg of candidates) {
+      const img = String(rawImg || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +121,18 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      // ⚡ Bolt Performance Optimization:
+      // Replaced chained .map().filter().slice() with a single-pass loop and early break
+      // to avoid processing the entire array when only up to 6 items are needed.
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          specs.push(normalized);
+          if (specs.length === 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +193,15 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      const products = [];
+      // ⚡ Bolt Performance Optimization:
+      // Replaced chained .map().filter() with a single-pass loop
+      // to prevent creating unnecessary intermediate arrays during catalog building.
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) products.push(product);
+      }
+      return products;
     });
   }
 
