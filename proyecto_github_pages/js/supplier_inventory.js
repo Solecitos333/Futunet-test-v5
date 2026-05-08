@@ -93,19 +93,21 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
+    // ⚡ Bolt: Single pass processing avoids chained array iterations and reduces intermediate allocations
+    const processImg = (img) => {
+      const str = String(img || '').trim();
+      if (str && !images.includes(str)) {
+        images.push(str);
+      }
+    };
+
+    if (item.img) processImg(item.img);
     if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+      for (const img of item.gallery) {
+        processImg(img);
+      }
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -117,8 +119,17 @@
   }
 
   function normalizeSpecs(item) {
+    // ⚡ Bolt: Single pass loop with early break is faster than mapping/filtering the entire array then slicing
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const results = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          results.push(normalized);
+          if (results.length === 6) break; // Early return to save CPU cycles
+        }
+      }
+      return results;
     }
 
     const fallbackSpecs = [];
