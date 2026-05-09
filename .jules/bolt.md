@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimize Array Iterations in Hot Paths
+**Learning:** Chained array methods like `.map().filter().forEach()` and `.map().filter().slice()` in hot rendering loops (like `buildSupplierProducts`) create intermediate arrays that cause unnecessary memory allocations and CPU overhead.
+**Action:** Replace chained array iterations with single-pass `for...of` loops, maintaining early break conditions and ensuring exactly the same return semantics.
