@@ -100,12 +100,14 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // ⚡ Bolt Optimization: Replaced chained .map().filter().forEach() with a single-pass loop
+    // Reduces intermediate array allocations and GC overhead in the hot path.
+    for (const candidate of candidates) {
+      const img = String(candidate || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +120,17 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt Optimization: Replaced .map().filter(Boolean).slice(0, 6) with a single-pass loop
+      // Allows early exit via 'break', preventing unnecessary normalizeCopy calls on large arrays.
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +191,16 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      // ⚡ Bolt Optimization: Replaced .map().filter(Boolean) with a single-pass loop
+      // Eliminates the intermediate mapped array, reducing memory pressure during large feed loads.
+      const result = [];
+      for (let index = 0; index < items.length; index++) {
+        const normalized = normalizeSupplierProduct(source, items[index], index);
+        if (normalized) {
+          result.push(normalized);
+        }
+      }
+      return result;
     });
   }
 

@@ -1,0 +1,3 @@
+## 2024-10-24 - Array Chaining Optimization in Hot Path
+**Learning:** In static JS applications, chaining `.map().filter().slice()` in loops for processing mock data (especially over high execution paths like supplier feeds validation) allocates multiple intermediate arrays that must be garbage collected, impacting performance.
+**Action:** Replace `candidates.map().filter().forEach()`, `specs.map().filter().slice()`, and `items.map().filter()` with single-pass `for` or `for...of` loops, maintaining early `break` optimizations (like exiting when length is reached) and exact array return semantics.
