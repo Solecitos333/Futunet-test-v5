@@ -1,0 +1,3 @@
+## 2024-05-18 - Functional Array Chains in External Feeds
+**Learning:** The external feed parser (`proyecto_github_pages/js/supplier_inventory.js`) heavily used functional array chains (`.flatMap().map().filter()` and `.map().filter().slice()`) to normalize third-party catalogs. While expressive, this pattern creates significant temporary array allocation overhead during hot path updates (like `registerSupplierFeed`), especially when processing thousands of items.
+**Action:** Replace functional array chains with single-pass `for...of` loops and early `break` statements in data normalization hot paths to reduce garbage collection pressure without altering the exact fallback semantics.
