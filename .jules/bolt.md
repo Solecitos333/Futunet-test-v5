@@ -1,0 +1,3 @@
+## 2024-05-18 - Replacing chained array iteration in hot paths
+**Learning:** Replaced chained iterators (`.map().filter().forEach()`, `.map().filter().slice()`, and `.flatMap().map().filter()`) with `for...of` loops in the `supplier_inventory.js` catalog rendering path. This avoids intermediate array allocations and reduces CPU overhead in heavily-executed hot paths.
+**Action:** When working with vanilla JS codebases processing large static datasets, proactively opt for single-pass native loops (`for...of`, `for`) instead of functional iterators (`.map()`, `.filter()`, etc.) in performance-critical hot paths.
