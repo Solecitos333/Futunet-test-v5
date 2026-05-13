@@ -177,12 +177,18 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const results = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      let index = 0;
+      for (const item of items) {
+        const product = normalizeSupplierProduct(source, item, index++);
+        if (product) {
+          results.push(product);
+        }
+      }
+    }
+    return results;
   }
 
   function mergeIntoCatalog(products) {
