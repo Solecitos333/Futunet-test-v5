@@ -1,0 +1,3 @@
+## 2024-05-14 - Chained Array Iteration Optimization in Vanilla JS
+**Learning:** For performance-critical data normalization paths handling large arrays (like supplier feeds), chained array methods (`.map().filter().forEach()`, `.flatMap().map().filter()`, `.map().filter().slice()`) create significant CPU and memory overhead due to intermediate array allocations.
+**Action:** Replace chained array methods with single-pass `for...of` or standard `for` loops in hot paths to avoid allocations and enable early exit conditions (like breaking after collecting enough items), ensuring exact functional equivalence.
