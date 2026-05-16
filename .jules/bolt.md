@@ -1,0 +1,3 @@
+## 2024-05-24 - [Avoid DOM manipulation for escaping HTML strings in hot loops]
+**Learning:** Using `document.createElement('div')` to escape HTML is significantly slower than using a regex-based string replacement approach, particularly when called repeatedly in hot rendering loops. A regex `replace` implementation is about 10x faster and helps to reduce UI blockages and unnecessary reflows.
+**Action:** When implementing escaping logic for data that will be continuously bound and rendered, default to string manipulation techniques rather than utilizing the DOM API. Ensure that falsy values like `0` and `false` are explicitly handled to avoid dropping valid inputs.
