@@ -100,12 +100,13 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // Bolt: Use for...of to avoid multiple intermediate array allocations from map().filter().forEach()
+    for (const c of candidates) {
+      const img = String(c || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +119,16 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // Bolt: Use for...of to allow early break and prevent array allocations from map().filter().slice()
+      const specs = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          specs.push(normalized);
+          if (specs.length === 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +189,15 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      // Bolt: Replace .map().filter() with a for loop to avoid double array allocation
+      const results = [];
+      for (let i = 0; i < items.length; i++) {
+        const normalized = normalizeSupplierProduct(source, items[i], i);
+        if (normalized) {
+          results.push(normalized);
+        }
+      }
+      return results;
     });
   }
 
