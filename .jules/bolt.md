@@ -1,0 +1,3 @@
+## 2024-05-24 - Array Iteration Chaining in Hot Paths
+**Learning:** Chained array iterations (e.g., `.map().filter().forEach()` or `.map().filter().slice()`) create intermediate array allocations that can cause measurable performance and memory overhead in hot paths, such as data normalization in `supplier_inventory.js` which processes thousands of items to build the global mockDatabase.
+**Action:** Replace chained array functions with single-pass `for...of` or `for` loops in performance-critical data processing paths to eliminate intermediate array allocations, reduce CPU overhead, and enable early exit conditions (like stopping once a slice threshold is reached).
