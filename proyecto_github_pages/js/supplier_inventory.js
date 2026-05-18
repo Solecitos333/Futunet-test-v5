@@ -179,9 +179,15 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      const normalizedItems = [];
+      for (let index = 0; index < items.length; index++) {
+        const item = items[index];
+        const normalized = normalizeSupplierProduct(source, item, index);
+        if (normalized) {
+          normalizedItems.push(normalized);
+        }
+      }
+      return normalizedItems;
     });
   }
 
