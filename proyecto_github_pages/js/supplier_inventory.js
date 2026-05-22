@@ -118,7 +118,17 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Single-pass optimization replacing .map().filter().slice()
+      // Reduces overhead and allows early exit after 6 valid specs
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +189,17 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      // ⚡ Bolt: Single-pass loop optimization replacing .map().filter()
+      // Avoids multiple intermediate array allocations in a hot path
+      const result = [];
+      let index = 0;
+      for (const item of items) {
+        const normalized = normalizeSupplierProduct(source, item, index++);
+        if (normalized) {
+          result.push(normalized);
+        }
+      }
+      return result;
     });
   }
 
