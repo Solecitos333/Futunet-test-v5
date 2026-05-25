@@ -100,12 +100,14 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // Bolt: Performance optimization - replace chained .map().filter().forEach()
+    // with a single-pass loop to eliminate intermediate array allocations.
+    for (const img of candidates) {
+      const normalized = String(img || '').trim();
+      if (normalized && !images.includes(normalized)) {
+        images.push(normalized);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +120,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // Bolt: Performance optimization - replace chained .map().filter().slice()
+      // with a single-pass loop featuring early termination to avoid unnecessary processing.
+      const result = [];
+      for (const spec of item.specs) {
+        if (result.length >= 6) break;
+        const normalized = normalizeCopy(spec);
+        if (normalized) result.push(normalized);
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
