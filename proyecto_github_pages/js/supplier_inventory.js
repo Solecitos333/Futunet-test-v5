@@ -100,12 +100,12 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    for (const img of candidates) {
+      const strImg = String(img || '').trim();
+      if (strImg && !images.includes(strImg)) {
+        images.push(strImg);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +118,13 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      for (const spec of item.specs) {
+        const val = normalizeCopy(spec);
+        if (val) specs.push(val);
+        if (specs.length === 6) break;
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +183,16 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      let index = 0;
+      for (const item of items) {
+        const normalized = normalizeSupplierProduct(source, item, index++);
+        if (normalized) products.push(normalized);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
