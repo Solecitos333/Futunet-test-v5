@@ -100,12 +100,15 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // ⚡ Bolt Performance Optimization:
+    // Replaced .map().filter().forEach() chain with a single-pass for...of loop
+    // Impact: Eliminates 2 intermediate array allocations per product.
+    for (const candidate of candidates) {
+      const img = String(candidate || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +121,18 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt Performance Optimization:
+      // Replaced .map().filter().slice() with a single-pass loop and early exit (break).
+      // Impact: Eliminates mapping over the entire array once 6 items are found, reducing CPU overhead.
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length >= 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +191,20 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    // ⚡ Bolt Performance Optimization:
+    // Replaced .flatMap().map().filter() with standard nested loops on a critical hot path.
+    // Impact: Prevents intermediate array allocations per supplier feed, optimizing memory usage.
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let index = 0; index < items.length; index++) {
+        const normalized = normalizeSupplierProduct(source, items[index], index);
+        if (normalized) {
+          products.push(normalized);
+        }
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
