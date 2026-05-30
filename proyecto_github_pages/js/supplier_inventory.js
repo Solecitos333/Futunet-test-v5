@@ -118,7 +118,17 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Replaced .map().filter().slice() with a single-pass loop
+      // to eliminate intermediate array allocations and allow early termination after 6 specs.
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length >= 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +187,19 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    // ⚡ Bolt: Replaced .flatMap().map().filter() with nested loops
+    // to eliminate intermediate array allocations during bulk normalization.
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) {
+          products.push(product);
+        }
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
