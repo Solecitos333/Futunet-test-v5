@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimize Array Allocations in supplier_inventory.js
+**Learning:** Chained array methods (`.map().filter()`, `.flatMap().map().filter()`) in performance-critical data ingestion paths like `supplier_inventory.js` create excessive intermediate arrays that cause unnecessary memory pressure and prevent early loop termination.
+**Action:** Replace these chains with single-pass `for...of` or `for` loops in hot paths to avoid intermediate allocations and enable early exit logic (like `break`). Note that when refactoring `.map((item, index) => ...)` to a standard loop, you must use a standard `for` loop with an index counter to cleanly preserve the index argument, rather than a `for...of` loop.
