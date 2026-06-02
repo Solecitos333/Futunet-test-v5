@@ -1,0 +1,3 @@
+## 2025-01-22 - Optimize chained array iterations in supplier_inventory.js
+**Learning:** Chained array methods like `.flatMap().map().filter()` and `.map().filter().slice()` create intermediate array allocations which add overhead in hot paths like `buildSupplierProducts` (triggered by `registerSupplierFeed`) and `normalizeSpecs`. Replacing them with single-pass `for` or `for...of` loops prevents unnecessary allocations and allows for early termination.
+**Action:** Always favor single-pass loops over chained array iterations in performance-critical data processing functions, especially when capping results (e.g., `slice(0, 6)`) where early `break` saves processing time.
