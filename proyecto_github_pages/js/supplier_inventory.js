@@ -41,7 +41,12 @@
   }
 
   function normalizeCopy(value) {
-    return String(value || '')
+    if (!value) return '';
+    const str = String(value);
+    if (str.indexOf('Ã') === -1 && str.indexOf('â') === -1 && str.indexOf('Â') === -1) {
+      return str.trim();
+    }
+    return str
       .replace(/Ã¡/g, 'á')
       .replace(/Ã©/g, 'é')
       .replace(/Ã­/g, 'í')
