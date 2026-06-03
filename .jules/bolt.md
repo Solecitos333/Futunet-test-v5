@@ -1,0 +1,4 @@
+
+## 2024-06-03 - [Eliminating chained array iterations in hot paths]
+**Learning:** Using chained array methods (`.map().filter().slice()` or `.flatMap().map().filter()`) on performance-critical paths like data normalization causes unnecessary intermediate array allocations and redundant iteration passes. In `supplier_inventory.js`, replacing these with single-pass `for...of` or standard `for` loops avoids allocating intermediary arrays and supports early termination (`break`), drastically reducing CPU and memory overhead during bulk data ingestion.
+**Action:** When handling large item sets or frequent normalizations, favor single-pass loops over chained array methods. Remember to maintain the exact return semantics (e.g., unconditionally returning an array, even if empty) and use traditional `for` loops with a counter when the array index is required by subsequent logic.
