@@ -118,7 +118,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const result = [];
+      for (const spec of item.specs) {
+        const value = normalizeCopy(spec);
+        if (value) {
+          result.push(value);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +185,15 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) products.push(product);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
