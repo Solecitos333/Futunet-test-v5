@@ -93,19 +93,20 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
+    const addImage = (img) => {
+      const trimmed = String(img || '').trim();
+      if (trimmed && !images.includes(trimmed)) {
+        images.push(trimmed);
+      }
+    };
+
+    if (item.img) addImage(item.img);
     if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+      for (const img of item.gallery) {
+        addImage(img);
+      }
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +119,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +186,17 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const result = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let i = 0; i < items.length; i++) {
+        const normalized = normalizeSupplierProduct(source, items[i], i);
+        if (normalized) {
+          result.push(normalized);
+        }
+      }
+    }
+    return result;
   }
 
   function mergeIntoCatalog(products) {
