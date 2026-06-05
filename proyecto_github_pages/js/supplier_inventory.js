@@ -93,19 +93,20 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
+    const processImg = (img) => {
+      const trimmed = String(img || '').trim();
+      if (trimmed && !images.includes(trimmed)) {
+        images.push(trimmed);
+      }
+    };
+
+    if (item.img) processImg(item.img);
     if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+      for (const img of item.gallery) {
+        processImg(img);
+      }
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +119,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      for (const rawSpec of item.specs) {
+        const spec = normalizeCopy(rawSpec);
+        if (spec) {
+          specs.push(spec);
+          if (specs.length === 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +188,12 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      const result = [];
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) result.push(product);
+      }
+      return result;
     });
   }
 
