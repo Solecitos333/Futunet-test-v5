@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimize supplier inventory chained iterators
+**Learning:** In the `buildSupplierProducts` hot path, chained array methods (`.flatMap`, `.map`, `.filter`) cause unnecessary intermediate array allocations. When refactoring to single-pass loops to reduce CPU overhead, a standard `for` loop with an index counter must be used over `items` (instead of `for...of`) to preserve the required `index` parameter for `normalizeSupplierProduct`.
+**Action:** When optimizing hot paths with single-pass loops, ensure index-dependent logic is handled using standard `for` loops rather than `for...of`, and explicitly break loops early (e.g., in `normalizeSpecs`) to maximize performance.
