@@ -118,7 +118,17 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const result = [];
+      // ⚡ Bolt: Replace chained .map().filter().slice() with single-pass for-loop
+      for (const rawSpec of item.specs) {
+        const spec = normalizeCopy(rawSpec);
+        if (spec) {
+          result.push(spec);
+          // ⚡ Bolt: Early loop termination for optimization
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
