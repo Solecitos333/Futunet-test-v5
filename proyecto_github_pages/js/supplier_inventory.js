@@ -179,9 +179,19 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+
+      // ⚡ Bolt Performance Optimization
+      // Replaced chained .map().filter() with a single-pass for loop.
+      // Eliminates intermediate array allocations and preserves index access.
+      // Expected impact: Faster processing of large supplier feeds.
+      const normalizedProducts = [];
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) {
+          normalizedProducts.push(product);
+        }
+      }
+      return normalizedProducts;
     });
   }
 
