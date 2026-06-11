@@ -1,0 +1,3 @@
+## 2024-05-XX - [Refactoring Array Chains in Hot Paths]
+**Learning:** The `supplier_inventory.js` uses chained `.map().filter().slice()` and similar combinations within hot paths (like `buildSupplierProducts` processing large datasets). This pattern creates unnecessary CPU overhead and garbage collection from intermediate array allocations.
+**Action:** Replace chained array iterations in hot paths with single-pass `for...of` or standard `for` loops to eliminate intermediate allocations and allow for early loop termination. Ensure the loop preserves original return semantics, such as returning empty arrays when applicable to avoid breaking fallback logic.
