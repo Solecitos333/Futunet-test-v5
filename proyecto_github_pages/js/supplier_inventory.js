@@ -100,12 +100,14 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // ⚡ Bolt: Replaced chained .map().filter().forEach() with a single-pass loop
+    // Impact: Avoids multiple intermediate array allocations and redundant iterations
+    for (const candidate of candidates) {
+      const img = String(candidate || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +120,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      // ⚡ Bolt: Replaced chained .map().filter().slice() with a single-pass loop and early break
+      // Impact: Avoids intermediate array allocations and prevents iterating over the whole array if >= 6 valid items are found
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) specs.push(normalized);
+        if (specs.length === 6) break;
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +189,14 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      const normalizedItems = [];
+      // ⚡ Bolt: Replaced chained .map().filter() with a standard for loop
+      // Impact: Avoids multiple intermediate array allocations when building the supplier product list
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) normalizedItems.push(product);
+      }
+      return normalizedItems;
     });
   }
 
