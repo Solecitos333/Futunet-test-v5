@@ -1,0 +1,3 @@
+## 2024-05-24 - Array Chaining Optimization in Supplier Products Builder
+**Learning:** In the `supplier_inventory.js` module, `buildSupplierProducts` is a hot path that processes external `supplierFeeds`. It previously utilized chained array methods `.flatMap().map().filter()`, which incurs performance penalties due to multiple intermediate array allocations and closure executions.
+**Action:** Replace `.flatMap().map().filter()` with a single-pass `for...of` and inner `for` loop to eliminate intermediate allocations and function creation overhead. A classic `for` loop is essential for the inner iteration because `normalizeSupplierProduct` relies on the original item index as its third argument.
