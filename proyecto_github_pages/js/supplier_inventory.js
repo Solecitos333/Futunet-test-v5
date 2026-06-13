@@ -118,7 +118,18 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const results = [];
+      // Optimization: Using a single-pass for...of loop avoids allocating intermediate
+      // arrays from .map() and .filter(), and enables early termination (break)
+      // as soon as we reach the 6-item limit, saving CPU cycles on large arrays.
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          results.push(normalized);
+          if (results.length === 6) break;
+        }
+      }
+      return results;
     }
 
     const fallbackSpecs = [];
