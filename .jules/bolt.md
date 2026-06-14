@@ -1,0 +1,3 @@
+## 2024-05-23 - Eliminating Chained Array Iterations in Hot Paths
+**Learning:** In `proyecto_github_pages/js/supplier_inventory.js`, `buildSupplierProducts` is a performance hot path triggered by `registerSupplierFeed` to update the global `mockDatabase` via `mergeIntoCatalog`. Using chained array methods (`flatMap().map().filter()`) on large supplier feeds causes unnecessary memory allocations and CPU overhead due to intermediate arrays.
+**Action:** Replace chained array iterations in hot paths with standard `for` loops or `for...of` loops with early conditions, but when substituting, ensure to preserve explicit index requirements (like the third parameter to `normalizeSupplierProduct`).
