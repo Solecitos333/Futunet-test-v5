@@ -100,12 +100,13 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // Opt: Single pass iteration prevents intermediate array allocation and traversal
+    for (const img of candidates) {
+      const strImg = String(img || '').trim();
+      if (strImg && !images.includes(strImg)) {
+        images.push(strImg);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +119,14 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // Opt: Single pass loop with early termination to avoid mapping/filtering the entire array
+      const results = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) results.push(normalized);
+        if (results.length === 6) break;
+      }
+      return results;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +187,13 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      // Opt: For loop avoids allocating intermediate arrays from map() before filter()
+      const results = [];
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) results.push(product);
+      }
+      return results;
     });
   }
 
