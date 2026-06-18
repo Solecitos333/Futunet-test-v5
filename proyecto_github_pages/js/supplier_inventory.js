@@ -177,12 +177,17 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const products = [];
+    // ⚡ Bolt: Replaced .flatMap().map().filter() with single-pass standard for-loop to eliminate intermediate array allocations
+    // and preserve index access for normalizeSupplierProduct ID generation.
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) products.push(product);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
