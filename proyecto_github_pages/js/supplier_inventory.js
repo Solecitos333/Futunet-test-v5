@@ -41,7 +41,11 @@
   }
 
   function normalizeCopy(value) {
-    return String(value || '')
+    const str = String(value || '');
+    if (str.indexOf('Ã') === -1 && str.indexOf('â') === -1 && str.indexOf('Â') === -1) {
+      return str.trim();
+    }
+    return str
       .replace(/Ã¡/g, 'á')
       .replace(/Ã©/g, 'é')
       .replace(/Ã­/g, 'í')
@@ -100,12 +104,12 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    for (const candidate of candidates) {
+      const img = String(candidate || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +122,15 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      const specs = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          specs.push(normalized);
+          if (specs.length >= 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +189,15 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let index = 0; index < items.length; index++) {
+        const product = normalizeSupplierProduct(source, items[index], index);
+        if (product) products.push(product);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {

@@ -1,0 +1,4 @@
+
+## 2024-05-24 - Chained Array Iteration Bottlenecks
+**Learning:** In performance-critical hot paths like `buildSupplierProducts` and `normalizeSpecs`, chained array methods (`.flatMap().map().filter()`) create excessive intermediate array allocations which cause significant garbage collection overhead and CPU spikes when processing large supplier feeds. Additionally, string normalizations with long regex chains in `normalizeCopy` are extremely slow for normal text without special characters.
+**Action:** Replace chained array iterations with single-pass `for` or `for...of` loops to eliminate intermediate allocations and allow early termination (e.g., stopping after 6 specs). Use quick heuristics like `.indexOf()` in string normalizations to provide fast-paths that bypass expensive regex executions. Ensure index access is preserved when refactoring iterators that require it.
