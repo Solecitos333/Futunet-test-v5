@@ -1,0 +1,3 @@
+## 2025-03-01 - DOM manipulation overhead in escapeHTML utility
+**Learning:** In performance-critical hot rendering loops (like catalog grid rendering where hundreds of elements may be processed, each with multiple attributes escaped), using `document.createElement('div')` to escape HTML is a major bottleneck due to the overhead of DOM node creation and memory allocation.
+**Action:** Replace `document.createElement` in `escapeHTML` with a fast-path string replacement approach. Use `.indexOf()` heuristics to quickly return safe strings (which represent the vast majority of cases like brand names, categories, normal titles) and only perform regex replacements if special characters exist. Also explicitly handle falsy values before casting to string.
