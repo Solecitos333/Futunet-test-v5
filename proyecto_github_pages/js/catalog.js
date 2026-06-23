@@ -16,10 +16,19 @@
 /**
  * Escapa caracteres HTML especiales para prevenir XSS
  */
+// Fast-path escapeHTML to avoid document.createElement bottleneck in hot rendering loops.
+// Improves string escaping performance by avoiding DOM overhead and skipping regex allocations for safe strings.
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  if (str == null) return '';
+  const s = String(str);
+  if (s.indexOf('&') === -1 && s.indexOf('<') === -1 && s.indexOf('>') === -1 && s.indexOf('"') === -1 && s.indexOf("'") === -1) {
+    return s;
+  }
+  return s.replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
 }
 
 /**
