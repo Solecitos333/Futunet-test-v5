@@ -118,7 +118,16 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: single-pass iteration with early break eliminates 2 intermediate array allocations
+      const specs = [];
+      for (const rawSpec of item.specs) {
+        const spec = normalizeCopy(rawSpec);
+        if (spec) {
+          specs.push(spec);
+          if (specs.length === 6) break;
+        }
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -177,22 +186,28 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    // ⚡ Bolt: single-pass iteration eliminates flatMap, map, and filter intermediate array allocations
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) products.push(product);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
     if (typeof mockDatabase === 'undefined' || !Array.isArray(mockDatabase) || !products.length) return;
-    const existingIds = new Set(mockDatabase.map((item) => item.id));
-    products.forEach((product) => {
+    // ⚡ Bolt: standard iteration avoids .map intermediate array allocation
+    const existingIds = new Set();
+    for (const item of mockDatabase) existingIds.add(item.id);
+    for (const product of products) {
       if (!existingIds.has(product.id)) {
         mockDatabase.push(product);
       }
-    });
+    }
   }
 
   function registerSupplierFeed(source, items) {
