@@ -17,9 +17,22 @@
  * Escapa caracteres HTML especiales para prevenir XSS
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  // ⚡ Bolt: Fast-path heuristic `.indexOf()` eliminates expensive document.createElement allocations in hot rendering loops for safe strings.
+  if (str == null) return '';
+  const s = String(str);
+  if (s.indexOf('&') === -1 && s.indexOf('<') === -1 && s.indexOf('>') === -1 && s.indexOf('"') === -1 && s.indexOf("'") === -1) {
+    return s;
+  }
+  return s.replace(/[&<>"']/g, function(m) {
+    switch (m) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+      default: return m;
+    }
+  });
 }
 
 /**
