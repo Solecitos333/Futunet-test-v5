@@ -93,19 +93,22 @@
 
   function normalizeGallery(item) {
     const images = [];
-    const candidates = [];
 
-    if (item.img) candidates.push(item.img);
+    // ⚡ Bolt: Helper to process and add unique images without intermediate allocations
+    const processImg = (img) => {
+      const trimmed = String(img || '').trim();
+      if (trimmed && !images.includes(trimmed)) {
+        images.push(trimmed);
+      }
+    };
+
+    if (item.img) processImg(item.img);
     if (Array.isArray(item.gallery)) {
-      item.gallery.forEach((img) => candidates.push(img));
+      // ⚡ Bolt: Eliminates 3 intermediate array allocations by replacing .map().filter().forEach() chain with a single pass
+      for (const img of item.gallery) {
+        processImg(img);
+      }
     }
-
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +121,16 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Eliminates intermediate array allocations and stops processing early when 6 valid specs are found instead of processing the entire array.
+      const normalizedSpecs = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          normalizedSpecs.push(normalized);
+          if (normalizedSpecs.length === 6) break;
+        }
+      }
+      return normalizedSpecs;
     }
 
     const fallbackSpecs = [];
@@ -179,9 +191,13 @@
   function buildSupplierProducts() {
     return Object.entries(supplierFeeds).flatMap(([source, items]) => {
       if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
+      // ⚡ Bolt: Eliminates intermediate array allocations from .map().filter() chain by using a single pass loop
+      const validProducts = [];
+      for (let i = 0; i < items.length; i++) {
+        const product = normalizeSupplierProduct(source, items[i], i);
+        if (product) validProducts.push(product);
+      }
+      return validProducts;
     });
   }
 
