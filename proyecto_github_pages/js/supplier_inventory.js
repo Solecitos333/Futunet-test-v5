@@ -100,12 +100,13 @@
       item.gallery.forEach((img) => candidates.push(img));
     }
 
-    candidates
-      .map((img) => String(img || '').trim())
-      .filter(Boolean)
-      .forEach((img) => {
-        if (!images.includes(img)) images.push(img);
-      });
+    // ⚡ Bolt: Replaced chained .map().filter().forEach() with a single-pass loop to eliminate 2 intermediate array allocations.
+    for (const candidate of candidates) {
+      const img = String(candidate || '').trim();
+      if (img && !images.includes(img)) {
+        images.push(img);
+      }
+    }
 
     if (images.length === 1) images.push(images[0]);
     return images;
@@ -118,7 +119,14 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Replaced chained .map().filter().slice() with a single loop, enabling early termination and eliminating 2 intermediate array allocations.
+      const specs = [];
+      for (let i = 0; i < item.specs.length; i++) {
+        if (specs.length >= 6) break;
+        const normalized = normalizeCopy(item.specs[i]);
+        if (normalized) specs.push(normalized);
+      }
+      return specs;
     }
 
     const fallbackSpecs = [];
@@ -177,12 +185,16 @@
   }
 
   function buildSupplierProducts() {
-    return Object.entries(supplierFeeds).flatMap(([source, items]) => {
-      if (!Array.isArray(items)) return [];
-      return items
-        .map((item, index) => normalizeSupplierProduct(source, item, index))
-        .filter(Boolean);
-    });
+    // ⚡ Bolt: Replaced chained .flatMap().map().filter() with standard loops to eliminate intermediate array allocations.
+    const products = [];
+    for (const [source, items] of Object.entries(supplierFeeds)) {
+      if (!Array.isArray(items)) continue;
+      for (let index = 0; index < items.length; index++) {
+        const product = normalizeSupplierProduct(source, items[index], index);
+        if (product) products.push(product);
+      }
+    }
+    return products;
   }
 
   function mergeIntoCatalog(products) {
