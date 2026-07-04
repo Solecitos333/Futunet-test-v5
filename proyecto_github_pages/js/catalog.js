@@ -17,9 +17,23 @@
  * Escapa caracteres HTML especiales para prevenir XSS
  */
 function escapeHTML(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  // ⚡ Bolt: Optimizes escapeHTML by removing expensive DOM createElement calls in hot paths (catalog grid rendering).
+  // Provides an early return for safe strings via .indexOf() and safely casts falsy values to strings.
+  // Impact: Eliminates DOM allocations inside hot rendering loops.
+  if (str === null || str === undefined) return '';
+  const s = String(str);
+  if (s.indexOf('&') === -1 && s.indexOf('<') === -1 && s.indexOf('>') === -1 && s.indexOf('"') === -1 && s.indexOf("'") === -1) {
+    return s;
+  }
+  return s.replace(/[&<>"']/g, function(match) {
+    switch (match) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+    }
+  });
 }
 
 /**
