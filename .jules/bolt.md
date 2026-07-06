@@ -1,0 +1,3 @@
+## 2024-07-06 - Avoid Chained Iterations on Unbounded Arrays
+**Learning:** Chained array iterations (e.g., `.map().filter().slice()`) process the entire array, preventing early loop termination. In `normalizeSpecs`, this resulted in unnecessary overhead by running heavy string normalizations (a long chain of regex `.replace()`) on items that would subsequently be discarded by `.slice(0, 6)`.
+**Action:** Replace chained iterations on potentially large arrays with `for...of` loops, allowing for early `break` statements when the required condition or quantity is met, reducing CPU cycles and intermediate allocations.
