@@ -1,0 +1,3 @@
+## 2026-07-07 - Array Method Chaining vs Single-Pass Loops
+**Learning:** In JavaScript, chaining `.map().filter().slice()` on large arrays creates multiple intermediate arrays (increasing garbage collection pressure) and prevents early termination. The `normalizeSpecs` function unnecessarily processes entire arrays even though it restricts output to a maximum of 6 items.
+**Action:** For performance-critical data pipelines that limit results, replace chained iterations with single-pass `for...of` loops that include early `break` conditions to reduce CPU overhead and eliminate intermediate allocations.
