@@ -118,7 +118,17 @@
 
   function normalizeSpecs(item) {
     if (Array.isArray(item.specs) && item.specs.length) {
-      return item.specs.map(normalizeCopy).filter(Boolean).slice(0, 6);
+      // ⚡ Bolt: Replaced chained .map().filter().slice() with a single-pass loop.
+      // Eliminates 2 intermediate array allocations and allows early termination, executing faster for large spec lists.
+      const result = [];
+      for (const spec of item.specs) {
+        const normalized = normalizeCopy(spec);
+        if (normalized) {
+          result.push(normalized);
+          if (result.length === 6) break;
+        }
+      }
+      return result;
     }
 
     const fallbackSpecs = [];
